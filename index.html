@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHAI KA MUSIC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding-bottom:120px}
+.header{background:linear-gradient(90deg,#ff0077,#9b00ff,#0066ff);padding:20px 16px 32px;border-radius:0 0 20px 20px}
+.badge{background:rgba(255,255,255,.25);display:inline-block;padding:5px 12px;border-radius:20px;font-size:12px}
+.header h1{font-size:34px;line-height:1.05;margin-top:12px;font-weight:900}
+.header h1 span{color:#ffe600}
+.header p{font-size:12px;opacity:.85;margin-top:6px}
+.search{margin:-16px 14px 0;background:#1a1a1a;border-radius:30px;padding:13px 16px;display:flex}
+.search input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:14px}
+h2{padding:18px 14px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px}
+.card{background:#1a1a1a;border-radius:16px;overflow:hidden;cursor:pointer;border:2px solid #222;position:relative}
+.card.playing{border-color:#ff0055;box-shadow:0 0 20px rgba(255,0,85,.6)}
+.card img{width:100%;height:135px;object-fit:cover;display:block}
+.card-info{padding:11px 12px}
+.card-info b{font-size:14px;display:block}
+.card-info span{font-size:11px;color:#aaa}
+.pbtn{position:absolute;right:10px;top:95px;width:32px;height:32px;border-radius:50%;background:#ff0055;border:none;color:#fff;cursor:pointer}
+.player{position:fixed;left:10px;right:10px;bottom:10px;background:#24242e;border-radius:18px;padding:12px;z-index:99}
+.ptop{display:flex;align-items:center;gap:10px}
+.ptop img{width:42px;height:42px;border-radius:10px;object-fit:cover}
+.ptop b{font-size:13px;display:block}
+.ptop span{font-size:11px;color:#aaa}
+.heart{margin-left:auto;font-size:20px}
+.controls{display:flex;align-items:center;gap:12px;margin-top:10px}
+.cbtn{width:36px;height:36px;border-radius:50%;background:#3a3a48;border:none;color:#fff;cursor:pointer}
+.cbtn.main{width:48px;height:48px;background:linear-gradient(135deg,#ff0055,#a200ff);font-size:18px}
+input[type=range]{flex:1;accent-color:#ff0055}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="badge">✨ BHAI'S PLAYLIST • ASLI GAANE</div>
+<h1>BHAI KA<br><span>MUSIC 🎧</span></h1>
+<p>song without ad.</p>
+</div>
+<div class="search"><input id="searchInput" placeholder="Search songs..." oninput="filterSongs()"><span>🔍</span></div>
+<h2>Teri Playlist 🔥</h2>
+<div class="grid" id="grid"></div>
+<div class="player">
+<div class="ptop"><img id="pImg" src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=200"><div><b id="pTitle">select the song 👉</b><span id="pArtist">Krishiv_gaming00</span></div><div class="heart">❤️</div></div>
+<div class="controls"><button class="cbtn" onclick="prevSong()">⏮</button><button class="cbtn main" id="playBtn" onclick="togglePlay()">▶</button><button class="cbtn" onclick="nextSong()">⏭</button><input type="range" id="seek" value="0" oninput="seekTo(this.value)"></div>
+</div>
+<audio id="audio"></audio>
+<script>
+const songs=[
+ {title:"Copines",artist:"Aya Nakamura",file:"copines.mp3",img:"https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600"},
+ {title:"Gata Only",artist:"FloyyMenor x Cris MJ",file:"gataonly.mp3",img:"https://images.unsplash.com/photo-1571266028243-d220c6a8a49f?w=600"},
+ {title:"Peligrosa",artist:"FloyyMenor",file:"peligrosa.mp3",img:"https://images.unsplash.com/photo-1485579149621-3123dd979885?w=600"},
+ {title:"Parano",artist:"Neo Pistea",file:"parano.mp3",img:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600"},
+ {title:"Bad Boy",artist:"Juice WRLD",file:"badboy.mp3",img:"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600"},
+ {title:"Mirandote",artist:"Blessd",file:"mirandote.mp3",img:"https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600"},
+ {title:"Siren Beat",artist:"Siren",file:"sirenbeat.mp3",img:"https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?w=600"},
+ {title:"Stereo Love",artist:"Edward Maya",file:"stereolove.mp3",img:"https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600"},
+];
+let cur=-1; const audio=document.getElementById('audio');
+function render(list=songs){
+ document.getElementById('grid').innerHTML=list.map(s=>{
+  let i=songs.indexOf(s);
+  return `<div class="card ${i===cur?'playing':''}" onclick="playSong(${i})"><img src="${s.img}"><button class="pbtn">${i===cur?'⏸':'▶'}</button><div class="card-info"><b>${s.title}</b><span>${s.artist}</span></div></div>`;
+ }).join('');
+}
+function playSong(i){cur=i;audio.src=songs[i].file;audio.play();document.getElementById('playBtn').textContent='⏸';document.getElementById('pTitle').textContent=songs[i].title;document.getElementById('pArtist').textContent=songs[i].artist;document.getElementById('pImg').src=songs[i].img;render();}
+function togglePlay(){if(cur===-1){playSong(0);return} if(audio.paused){audio.play();document.getElementById('playBtn').textContent='⏸'}else{audio.pause();document.getElementById('playBtn').textContent='▶';render();}}
+function nextSong(){cur=(cur+1)%songs.length;playSong(cur)}
+function prevSong(){cur=(cur-1+songs.length)%songs.length;playSong(cur)}
+function filterSongs(){let q=document.getElementById('searchInput').value.toLowerCase();render(songs.filter(s=>s.title.toLowerCase().includes(q)))}
+function seekTo(v){if(audio.duration)audio.currentTime=(v/100)*audio.duration}
+audio.addEventListener('timeupdate',()=>{if(audio.duration)document.getElementById('seek').value=(audio.currentTime/audio.duration)*100});
+audio.addEventListener('ended',nextSong);
+render();
+</script>
+</body>
+</html>
